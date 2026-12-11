@@ -41,10 +41,16 @@ body,
 #root {
   min-height: 100%;
   min-height: 100dvh;
+  max-width: 100%;
+}
+
+html {
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background:
     radial-gradient(ellipse 80% 50% at 10% -10%, #cfe0d8 0%, transparent 55%),
     radial-gradient(ellipse 60% 40% at 100% 0%, #d8d0c4 0%, transparent 50%),
@@ -74,12 +80,14 @@ button {
 
 .app-shell {
   width: min(1080px, calc(100% - 2rem));
+  max-width: 100%;
   margin: 0 auto;
   padding: 1.25rem 0 4rem;
   padding-top: calc(1.25rem + env(safe-area-inset-top));
   padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   padding-left: max(0px, env(safe-area-inset-left));
   padding-right: max(0px, env(safe-area-inset-right));
+  overflow-x: clip;
 }
 
 .topbar {
@@ -256,6 +264,8 @@ button {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.1rem 1.2rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .panel + .panel {
@@ -346,6 +356,13 @@ button {
   margin-top: 0.15rem;
 }
 
+.formula-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .formula-table {
   width: 100%;
   border-collapse: collapse;
@@ -368,21 +385,75 @@ button {
   font-weight: 600;
 }
 
-.formula-table input[type="number"],
-.formula-table input[type="text"],
 .field input,
 .field textarea,
-.field select {
+.field select,
+.ingredient-card input,
+.ingredient-card select,
+.ingredient-card textarea {
   width: 100%;
   border: 1px solid var(--line);
   background: #fff;
   border-radius: 8px;
   padding: 0.45rem 0.55rem;
+  min-width: 0;
 }
 
-.formula-table input[type="number"] {
+.ingredient-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ingredient-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+
+.ingredient-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ingredient-card-top .ingredient-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.ingredient-card-top .btn {
+  flex-shrink: 0;
+}
+
+.ingredient-card-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  gap: 0.5rem;
+}
+
+.ingredient-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ingredient-field span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ingredient-field input[type="number"] {
   font-family: var(--font-mono);
-  width: 5.5rem;
+}
+
+.ingredient-field-wide {
+  grid-column: 1 / -1;
 }
 
 .role-tag {
@@ -618,9 +689,13 @@ button {
 
 .two-col {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: 1rem;
   align-items: start;
+}
+
+.two-col > * {
+  min-width: 0;
 }
 
 .sample-banner {
@@ -634,6 +709,10 @@ button {
   border: 1px solid #b7d9d4;
   margin-bottom: 1.25rem;
   font-size: 0.92rem;
+}
+
+.sample-banner > span {
+  min-width: 0;
 }
 
 .install-hint {
@@ -676,10 +755,21 @@ button {
     align-items: flex-start;
   }
 
-  .formula-table {
-    display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+  .app-shell {
+    width: min(1080px, calc(100% - 1.25rem));
+  }
+
+  .panel {
+    padding: 0.95rem 0.9rem;
+  }
+
+  .ingredient-card-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .sample-banner {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .measure-list li {

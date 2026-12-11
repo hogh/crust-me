@@ -9,37 +9,18 @@ export function Library() {
 
   return (
     <div>
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="hero-kicker">Baker’s percentage lab</div>
-          <h1>Crust Me</h1>
-          <p>
-            One main bread. Many attempts. Grade what you bake, fork what you
-            change, and keep the keeper — on your phone, tablet, or kitchen
-            counter.
-          </p>
-          <div className="stack-actions">
-            <Link className="btn btn-primary" to="/breads/new">
-              Start a bread
-            </Link>
-            {breads[0] ? (
-              <Link className="btn btn-ghost" to={`/breads/${breads[0].id}`}>
-                Open {breads[0].name}
-              </Link>
-            ) : null}
-          </div>
-        </div>
-        <div className="hero-visual" aria-hidden="true">
-          <div className="hero-visual-caption">Soft wheat · graded lineage</div>
-        </div>
-      </section>
+      <h1 className="page-title">Library</h1>
+      <p className="page-lead">
+        Your breads and formulas, saved on this device. Open a bread to edit,
+        fork, bake, and grade.
+      </p>
 
       <InstallHint />
 
       <div className="sample-banner">
         <span>
-          Sample data is stored on this device. Skagenslapper is seeded so you
-          can explore the full loop.
+          Recipes are saved in this browser on this device — not on a server.
+          Sample Skagenslapper data is seeded so you can explore the full loop.
         </span>
         <button type="button" className="btn btn-sm btn-ghost" onClick={resetSampleData}>
           Reset sample

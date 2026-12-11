@@ -29,4 +29,4 @@ npm run preview
 
 Static SPA build (`dist/`) with SPA routing. Coolify app: **Crust Me** → `https://crust.hogh.dev`.
 
-Data is stored in the browser (`localStorage`). Sample Skagenslapper data is seeded on first load.
+Recipes and bake history are saved in the browser on the device (`localStorage` key `crust-me-data-v1`) — nothing is written to a server. Sample Skagenslapper data is seeded on first load.
