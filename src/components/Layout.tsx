@@ -4,11 +4,10 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="Crust Me home">
+        <Link to="/" className="brand" aria-label="Crust Me library">
           <span className="brand-mark">
             Crust <span>Me</span>
           </span>
-          <span className="brand-sub">baker’s lab</span>
         </Link>
         <nav className="nav-actions">
           <Link className="btn btn-ghost btn-sm" to="/">
