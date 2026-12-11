@@ -13,7 +13,24 @@ if (url === "" || files.length === 0) {
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
 });
-await client.connect();
+
+async function connectWithRetry(attempts = 20) {
+  let lastError;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      await client.connect();
+      console.log(`migrate: connected (attempt ${i})`);
+      return;
+    } catch (error) {
+      lastError = error;
+      console.error(`migrate: connect failed (attempt ${i}/${attempts}):`, error?.message ?? error);
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+  }
+  throw lastError;
+}
+
+await connectWithRetry();
 try {
   await client.query("set lock_timeout = '60s'");
   await client.query("select pg_advisory_lock(7272741)");
@@ -35,6 +52,7 @@ try {
       throw error;
     }
   }
+  console.log("migrate: done");
 } finally {
   await client.end();
 }
