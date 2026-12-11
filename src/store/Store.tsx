@@ -2,15 +2,21 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import type { AppData, Bake, Bread, Formula, Grade } from "../types";
 import { loadData, resetToSeed, saveData } from "../lib/storage";
+import { removePhoto, uploadPhoto } from "../lib/api";
 import { uid } from "../lib/math";
+import { useAuth } from "./Auth";
 
 type Store = {
+  ready: boolean;
+  saving: boolean;
+  error: string | null;
   data: AppData;
   breads: Bread[];
   formulas: Formula[];
@@ -19,15 +25,15 @@ type Store = {
   formulasForBread: (breadId: string) => Formula[];
   bakesForBread: (breadId: string) => Bake[];
   currentFormula: (breadId: string) => Formula | undefined;
-  createBread: (input: { name: string; style: string; description: string }) => Bread;
-  updateBread: (bread: Bread) => void;
-  saveFormula: (formula: Formula) => void;
+  createBread: (input: { name: string; style: string; description: string }) => Promise<Bread>;
+  updateBread: (bread: Bread) => Promise<void>;
+  saveFormula: (formula: Formula) => Promise<void>;
   forkFormula: (
     source: Formula,
     opts: { name: string; hypothesis: string; makeCurrent?: boolean },
-  ) => Formula;
-  setCurrentFormula: (formulaId: string) => void;
-  setKeeper: (formulaId: string, value: boolean) => void;
+  ) => Promise<Formula>;
+  setCurrentFormula: (formulaId: string) => Promise<void>;
+  setKeeper: (formulaId: string, value: boolean) => Promise<void>;
   createBake: (input: {
     breadId: string;
     formula: Formula;
@@ -37,23 +43,88 @@ type Store = {
     doughTempC?: number;
     roomTempC?: number;
     ovenTempC?: number;
-  }) => Bake;
-  resetSampleData: () => void;
+  }) => Promise<Bake>;
+  uploadBreadPhoto: (breadId: string, kind: "crust" | "crumb", file: File) => Promise<void>;
+  clearBreadPhoto: (breadId: string, kind: "crust" | "crumb") => Promise<void>;
+  resetSampleData: () => Promise<void>;
+  reload: () => Promise<void>;
 };
 
+const emptyData: AppData = { breads: [], formulas: [], bakes: [] };
 const StoreContext = createContext<Store | null>(null);
 
-function persist(next: AppData) {
-  saveData(next);
-  return next;
-}
-
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>(() => loadData());
+  const { me } = useAuth();
+  const authenticated = Boolean(me?.authenticated);
+  const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<AppData>(emptyData);
 
-  const update = useCallback((fn: (prev: AppData) => AppData) => {
-    setData((prev) => persist(fn(prev)));
+  const reload = useCallback(async () => {
+    if (!authenticated) {
+      setData(emptyData);
+      setReady(true);
+      return;
+    }
+    setError(null);
+    const next = await loadData();
+    setData(next);
+    setReady(true);
+  }, [authenticated]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setReady(false);
+    (async () => {
+      try {
+        if (!authenticated) {
+          if (!cancelled) {
+            setData(emptyData);
+            setReady(true);
+          }
+          return;
+        }
+        const next = await loadData();
+        if (!cancelled) {
+          setData(next);
+          setReady(true);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "load_failed");
+          setReady(true);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authenticated]);
+
+  const persist = useCallback(async (next: AppData) => {
+    setSaving(true);
+    setError(null);
+    try {
+      const saved = await saveData(next);
+      setData(saved);
+      return saved;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "save_failed");
+      throw err;
+    } finally {
+      setSaving(false);
+    }
   }, []);
+
+  const update = useCallback(
+    async (fn: (prev: AppData) => AppData) => {
+      const next = fn(data);
+      setData(next);
+      return persist(next);
+    },
+    [data, persist],
+  );
 
   const getBread = useCallback(
     (id: string) => data.breads.find((b) => b.id === id),
@@ -84,13 +155,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const createBread = useCallback(
-    (input: { name: string; style: string; description: string }) => {
+    async (input: { name: string; style: string; description: string }) => {
       const t = new Date().toISOString();
       const bread: Bread = {
         id: uid("bread"),
         name: input.name.trim(),
         style: input.style.trim(),
         description: input.description.trim(),
+        hasCrustImage: false,
+        hasCrumbImage: false,
         createdAt: t,
         updatedAt: t,
       };
@@ -150,7 +223,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         createdAt: t,
         updatedAt: t,
       };
-      update((prev) => ({
+      await update((prev) => ({
         ...prev,
         breads: [bread, ...prev.breads],
         formulas: [formula, ...prev.formulas],
@@ -161,8 +234,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const updateBread = useCallback(
-    (bread: Bread) => {
-      update((prev) => ({
+    async (bread: Bread) => {
+      await update((prev) => ({
         ...prev,
         breads: prev.breads.map((b) =>
           b.id === bread.id ? { ...bread, updatedAt: new Date().toISOString() } : b,
@@ -173,8 +246,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const saveFormula = useCallback(
-    (formula: Formula) => {
-      update((prev) => ({
+    async (formula: Formula) => {
+      await update((prev) => ({
         ...prev,
         formulas: prev.formulas.map((f) =>
           f.id === formula.id
@@ -187,7 +260,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const forkFormula = useCallback(
-    (
+    async (
       source: Formula,
       opts: { name: string; hypothesis: string; makeCurrent?: boolean },
     ) => {
@@ -205,7 +278,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         createdAt: t,
         updatedAt: t,
       };
-      update((prev) => {
+      await update((prev) => {
         let formulas = [forked, ...prev.formulas];
         if (opts.makeCurrent) {
           formulas = formulas.map((f) =>
@@ -222,8 +295,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const setCurrentFormula = useCallback(
-    (formulaId: string) => {
-      update((prev) => {
+    async (formulaId: string) => {
+      await update((prev) => {
         const target = prev.formulas.find((f) => f.id === formulaId);
         if (!target) return prev;
         return {
@@ -244,8 +317,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const setKeeper = useCallback(
-    (formulaId: string, value: boolean) => {
-      update((prev) => {
+    async (formulaId: string, value: boolean) => {
+      await update((prev) => {
         const target = prev.formulas.find((f) => f.id === formulaId);
         if (!target) return prev;
         return {
@@ -263,7 +336,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const createBake = useCallback(
-    (input: {
+    async (input: {
       breadId: string;
       formula: Formula;
       grade: Grade;
@@ -287,18 +360,86 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ovenTempC: input.ovenTempC,
         createdAt: new Date().toISOString(),
       };
-      update((prev) => ({ ...prev, bakes: [bake, ...prev.bakes] }));
+      await update((prev) => ({ ...prev, bakes: [bake, ...prev.bakes] }));
       return bake;
     },
     [update],
   );
 
-  const resetSampleData = useCallback(() => {
-    setData(persist(resetToSeed()));
+  const uploadBreadPhoto = useCallback(
+    async (breadId: string, kind: "crust" | "crumb", file: File) => {
+      setSaving(true);
+      setError(null);
+      try {
+        await uploadPhoto(breadId, kind, file);
+        setData((prev) => ({
+          ...prev,
+          breads: prev.breads.map((b) =>
+            b.id === breadId
+              ? {
+                  ...b,
+                  hasCrustImage: kind === "crust" ? true : b.hasCrustImage,
+                  hasCrumbImage: kind === "crumb" ? true : b.hasCrumbImage,
+                  updatedAt: new Date().toISOString(),
+                }
+              : b,
+          ),
+        }));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "upload_failed");
+        throw err;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [],
+  );
+
+  const clearBreadPhoto = useCallback(async (breadId: string, kind: "crust" | "crumb") => {
+    setSaving(true);
+    setError(null);
+    try {
+      await removePhoto(breadId, kind);
+      setData((prev) => ({
+        ...prev,
+        breads: prev.breads.map((b) =>
+          b.id === breadId
+            ? {
+                ...b,
+                hasCrustImage: kind === "crust" ? false : b.hasCrustImage,
+                hasCrumbImage: kind === "crumb" ? false : b.hasCrumbImage,
+                updatedAt: new Date().toISOString(),
+              }
+            : b,
+        ),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "delete_failed");
+      throw err;
+    } finally {
+      setSaving(false);
+    }
+  }, []);
+
+  const resetSampleData = useCallback(async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const next = await resetToSeed();
+      setData(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "reset_failed");
+      throw err;
+    } finally {
+      setSaving(false);
+    }
   }, []);
 
   const value = useMemo<Store>(
     () => ({
+      ready,
+      saving,
+      error,
       data,
       breads: data.breads,
       formulas: data.formulas,
@@ -314,9 +455,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setCurrentFormula,
       setKeeper,
       createBake,
+      uploadBreadPhoto,
+      clearBreadPhoto,
       resetSampleData,
+      reload,
     }),
     [
+      ready,
+      saving,
+      error,
       data,
       getBread,
       formulasForBread,
@@ -329,7 +476,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setCurrentFormula,
       setKeeper,
       createBake,
+      uploadBreadPhoto,
+      clearBreadPhoto,
       resetSampleData,
+      reload,
     ],
   );
 

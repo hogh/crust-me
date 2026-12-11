@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FormulaSummary } from "../components/FormulaSummary";
 import { FormulaTable } from "../components/FormulaTable";
 import { GradePills } from "../components/GradeFields";
+import { RecipePhotos } from "../components/RecipePhotos";
 import { averageGrade } from "../lib/math";
 import { useStore } from "../store/Store";
 
@@ -44,10 +45,10 @@ export function BreadHome() {
     );
   }
 
-  function onFork(e: FormEvent) {
+  async function onFork(e: FormEvent) {
     e.preventDefault();
     if (!current) return;
-    const forked = forkFormula(current, {
+    const forked = await forkFormula(current, {
       name: forkName || `${current.name} · experiment`,
       hypothesis: forkHypothesis || "Change one variable and learn.",
     });
@@ -86,6 +87,13 @@ export function BreadHome() {
           </>
         ) : null}
       </div>
+
+      <RecipePhotos
+        breadId={bread.id}
+        hasCrustImage={bread.hasCrustImage}
+        hasCrumbImage={bread.hasCrumbImage}
+        updatedAt={bread.updatedAt}
+      />
 
       {forkOpen && current ? (
         <form className="panel" onSubmit={onFork} style={{ marginBottom: "1rem" }}>
@@ -152,7 +160,7 @@ export function BreadHome() {
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
-                  onClick={() => setKeeper(current.id, !current.isKeeper)}
+                  onClick={() => void setKeeper(current.id, !current.isKeeper)}
                 >
                   {current.isKeeper ? "Unmark keeper" : "Mark keeper"}
                 </button>
@@ -194,7 +202,7 @@ export function BreadHome() {
                       <button
                         type="button"
                         className="btn btn-sm btn-ghost"
-                        onClick={() => setCurrentFormula(f.id)}
+                        onClick={() => void setCurrentFormula(f.id)}
                       >
                         Promote
                       </button>

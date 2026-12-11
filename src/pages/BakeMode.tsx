@@ -50,12 +50,12 @@ export function BakeMode() {
 
   const stage = formula.stages[stageIndex];
 
-  function finishBake() {
+  async function finishBake() {
     const activeFormula = formula;
     const activeBread = bread;
     if (!activeFormula || !activeBread) return;
 
-    const bake = createBake({
+    const bake = await createBake({
       breadId: activeBread.id,
       formula: activeFormula,
       grade,
@@ -67,7 +67,7 @@ export function BakeMode() {
     });
 
     if (whatNext.trim() && !activeFormula.hypothesis) {
-      saveFormula({ ...activeFormula, hypothesis: whatNext.trim() });
+      await saveFormula({ ...activeFormula, hypothesis: whatNext.trim() });
     }
 
     navigate(`/breads/${bake.breadId}`);
@@ -235,7 +235,7 @@ export function BakeMode() {
                   />
                 </div>
               </div>
-              <button type="button" className="btn btn-primary" onClick={finishBake}>
+              <button type="button" className="btn btn-primary" onClick={() => void finishBake()}>
                 Save bake to timeline
               </button>
             </div>

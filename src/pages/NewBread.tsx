@@ -9,10 +9,10 @@ export function NewBread() {
   const [style, setStyle] = useState("");
   const [description, setDescription] = useState("");
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    const bread = createBread({
+    const bread = await createBread({
       name,
       style: style || "Custom bread",
       description:

@@ -1,30 +1,14 @@
 import type { AppData } from "../types";
-import { createSeedData } from "../data/seed";
+import { fetchData, resetSampleData as apiReset, saveData as apiSave } from "./api";
 
-const KEY = "crust-me-data-v1";
-
-export function loadData(): AppData {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) {
-      const seed = createSeedData();
-      localStorage.setItem(KEY, JSON.stringify(seed));
-      return seed;
-    }
-    return JSON.parse(raw) as AppData;
-  } catch {
-    const seed = createSeedData();
-    localStorage.setItem(KEY, JSON.stringify(seed));
-    return seed;
-  }
+export async function loadData(): Promise<AppData> {
+  return fetchData();
 }
 
-export function saveData(data: AppData): void {
-  localStorage.setItem(KEY, JSON.stringify(data));
+export async function saveData(data: AppData): Promise<AppData> {
+  return apiSave(data);
 }
 
-export function resetToSeed(): AppData {
-  const seed = createSeedData();
-  localStorage.setItem(KEY, JSON.stringify(seed));
-  return seed;
+export async function resetToSeed(): Promise<AppData> {
+  return apiReset();
 }
