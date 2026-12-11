@@ -240,6 +240,22 @@ if (existsSync(distDir)) {
 }
 
 const port = Number(process.env.PORT ?? 3000);
-serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, () => {
-  console.log(`crust-me listening on :${port}`);
+
+async function boot() {
+  // Migrations are also run from the container CMD; this is a safety net for local starts.
+  if ((process.env.DATABASE_URL?.trim() ?? "") !== "") {
+    try {
+      await ensureSeeded();
+    } catch (error) {
+      console.error("startup seed check failed:", error);
+    }
+  }
+  serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, () => {
+    console.log(`crust-me listening on :${port}`);
+  });
+}
+
+boot().catch((error) => {
+  console.error("fatal startup error:", error);
+  process.exit(1);
 });
