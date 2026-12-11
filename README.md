@@ -41,15 +41,13 @@ npm start
 
 ## Deploy (Coolify)
 
-1. Postgres resource in the **Crust Me** project (already: `crust-me-db`).
-2. App build pack: **Dockerfile**, port **3000**.
-3. Environment:
+Build pack: **Docker Compose** (`docker-compose.yml` — `app` + `db`), domain on the `app` service, port **3000**.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `DATABASE_URL` | yes | Coolify Postgres URI |
+| `POSTGRES_PASSWORD` | yes | Used by compose for Postgres + `DATABASE_URL` |
 | `AUTH_PASSWORD` | yes | Shared baker password |
 | `SESSION_SECRET` | yes | Long random string |
 | `AUTH_DISPLAY_NAME` | no | Shown in the top bar |
 
-4. Deploy. Startup runs `scripts/migrate.mjs`, then serves the SPA + API.
+Deploy. Startup runs migrations, then serves the SPA + API.
