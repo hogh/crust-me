@@ -1,6 +1,6 @@
-# Crust
+# Crust Me
 
-Baker’s percentage lab for bread lineages.
+Baker’s percentage lab for bread lineages. Built as a **PWA** for iPhone and iPad, hosted at [crust.hogh.dev](https://crust.hogh.dev).
 
 **Bread → Formula → Bake**
 
@@ -9,6 +9,7 @@ Baker’s percentage lab for bread lineages.
 - Fork experiments with a hypothesis; promote keepers
 - Bake in flour-friendly mode, then grade and note what to try next
 - Compare formulas side by side
+- Install to Home Screen (standalone PWA)
 
 ## Develop
 
@@ -21,6 +22,11 @@ npm run dev
 
 ```bash
 npm run build
+npm run preview
 ```
 
-Data is stored in this browser (`localStorage`). Sample Skagenslapper data is seeded on first load.
+## Deploy (Coolify)
+
+Static SPA build (`dist/`) with SPA routing. Coolify app: **Crust Me** → `https://crust.hogh.dev`.
+
+Data is stored in the browser (`localStorage`). Sample Skagenslapper data is seeded on first load.

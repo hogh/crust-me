@@ -40,6 +40,7 @@ html,
 body,
 #root {
   min-height: 100%;
+  min-height: 100dvh;
 }
 
 body {
@@ -49,6 +50,8 @@ body {
     radial-gradient(ellipse 60% 40% at 100% 0%, #d8d0c4 0%, transparent 50%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
   background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
 }
 
 button,
@@ -57,6 +60,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  font-size: 16px; /* avoid iOS zoom on focus */
 }
 
 a {
@@ -72,6 +76,10 @@ button {
   width: min(1080px, calc(100% - 2rem));
   margin: 0 auto;
   padding: 1.25rem 0 4rem;
+  padding-top: calc(1.25rem + env(safe-area-inset-top));
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
 }
 
 .topbar {
@@ -118,10 +126,12 @@ button {
   gap: 0.4rem;
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 0.55rem 1rem;
+  padding: 0.7rem 1.15rem;
+  min-height: 44px;
   background: var(--paper);
   color: var(--ink);
   transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
+  touch-action: manipulation;
 }
 
 .btn:hover {
@@ -488,6 +498,8 @@ button {
   width: min(720px, calc(100% - 2rem));
   margin: 0 auto;
   padding: 1.25rem 0 3rem;
+  padding-top: calc(1.25rem + env(safe-area-inset-top));
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom));
 }
 
 .bake-mode h1 {
@@ -624,6 +636,10 @@ button {
   font-size: 0.92rem;
 }
 
+.install-hint {
+  margin-bottom: 0.85rem;
+}
+
 @media (max-width: 820px) {
   .hero,
   .two-col,
@@ -636,7 +652,12 @@ button {
   }
 
   .hero-visual {
-    min-height: 240px;
+    min-height: 220px;
+    border-radius: 22px;
+  }
+
+  .hero h1 {
+    max-width: none;
   }
 
   .stats {
@@ -649,5 +670,26 @@ button {
 
   .field-row {
     grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .formula-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .measure-list li {
+    font-size: 1.05rem;
+    min-height: 52px;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1100px) {
+  .hero {
+    grid-template-columns: 1fr 0.9fr;
   }
 }

@@ -4,9 +4,9 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="Crust home">
+        <Link to="/" className="brand" aria-label="Crust Me home">
           <span className="brand-mark">
-            Crust<span>.</span>
+            Crust <span>Me</span>
           </span>
           <span className="brand-sub">baker’s lab</span>
         </Link>

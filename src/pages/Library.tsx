@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { InstallHint } from "../components/InstallHint";
 import { useStore } from "../store/Store";
 import { averageGrade, trueHydrationPercent } from "../lib/math";
 
@@ -11,10 +12,11 @@ export function Library() {
       <section className="hero">
         <div className="hero-copy">
           <div className="hero-kicker">Baker’s percentage lab</div>
-          <h1>Crust</h1>
+          <h1>Crust Me</h1>
           <p>
             One main bread. Many attempts. Grade what you bake, fork what you
-            change, and keep the keeper.
+            change, and keep the keeper — on your phone, tablet, or kitchen
+            counter.
           </p>
           <div className="stack-actions">
             <Link className="btn btn-primary" to="/breads/new">
@@ -32,10 +34,12 @@ export function Library() {
         </div>
       </section>
 
+      <InstallHint />
+
       <div className="sample-banner">
         <span>
-          Sample data is stored in this browser (local). Skagenslapper is seeded
-          so you can explore the full loop.
+          Sample data is stored on this device. Skagenslapper is seeded so you
+          can explore the full loop.
         </span>
         <button type="button" className="btn btn-sm btn-ghost" onClick={resetSampleData}>
           Reset sample
