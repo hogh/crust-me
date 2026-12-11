@@ -30,9 +30,9 @@ export function FormulaEditor() {
 
   const bread = getBread(draft.breadId);
 
-  function save() {
+  async function save() {
     if (!draft) return;
-    saveFormula(draft);
+    await saveFormula(draft);
     setSavedFlash(true);
     window.setTimeout(() => setSavedFlash(false), 1400);
   }
@@ -73,9 +73,9 @@ export function FormulaEditor() {
     );
   }
 
-  function onFork(e: FormEvent) {
+  async function onFork(e: FormEvent) {
     e.preventDefault();
-    const forked = forkFormula(draft!, {
+    const forked = await forkFormula(draft!, {
       name: `${draft!.name} · fork`,
       hypothesis: draft!.hypothesis || "Experiment from editor",
     });
@@ -101,7 +101,7 @@ export function FormulaEditor() {
       </p>
 
       <div className="stack-actions">
-        <button type="button" className="btn btn-primary" onClick={save}>
+        <button type="button" className="btn btn-primary" onClick={() => void save()}>
           {savedFlash ? "Saved" : "Save formula"}
         </button>
         <Link className="btn btn-ghost" to={`/bake/${draft.id}`}>
@@ -110,14 +110,14 @@ export function FormulaEditor() {
         <button
           type="button"
           className="btn btn-warm"
-          onClick={() => setCurrentFormula(draft.id)}
+          onClick={() => void setCurrentFormula(draft.id)}
         >
           Promote to current
         </button>
         <button
           type="button"
           className="btn btn-ghost"
-          onClick={() => setKeeper(draft.id, !draft.isKeeper)}
+          onClick={() => void setKeeper(draft.id, !draft.isKeeper)}
         >
           {draft.isKeeper ? "Unmark keeper" : "Mark keeper"}
         </button>

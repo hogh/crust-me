@@ -719,6 +719,71 @@ button {
   margin-bottom: 0.85rem;
 }
 
+.login-shell {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding-top: calc(2rem + env(safe-area-inset-top));
+}
+
+.login-panel {
+  width: min(420px, 100%);
+}
+
+.form-error {
+  color: var(--danger);
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+}
+
+.save-pill {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.photo-slot {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+}
+
+.photo-slot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.photo-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+}
+
+.photo-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(135deg, var(--paper-2), #e4ebe7 55%, var(--warm-soft));
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-align: center;
+  padding: 1rem;
+}
+
 @media (max-width: 820px) {
   .hero,
   .two-col,
@@ -770,6 +835,10 @@ button {
   .sample-banner {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .photo-grid {
+    grid-template-columns: 1fr;
   }
 
   .measure-list li {

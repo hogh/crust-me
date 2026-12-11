@@ -11,7 +11,7 @@ export function Library() {
     <div>
       <h1 className="page-title">Library</h1>
       <p className="page-lead">
-        Your breads and formulas, saved on this device. Open a bread to edit,
+        Your breads and formulas, synced across devices. Open a bread to edit,
         fork, bake, and grade.
       </p>
 
@@ -19,10 +19,14 @@ export function Library() {
 
       <div className="sample-banner">
         <span>
-          Recipes are saved in this browser on this device — not on a server.
-          Sample Skagenslapper data is seeded so you can explore the full loop.
+          Recipes live in Postgres on Coolify, so phone and laptop share the same
+          library. Sample Skagenslapper data is seeded when the database is empty.
         </span>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={resetSampleData}>
+        <button
+          type="button"
+          className="btn btn-sm btn-ghost"
+          onClick={() => void resetSampleData()}
+        >
           Reset sample
         </button>
       </div>

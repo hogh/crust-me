@@ -73,6 +73,8 @@ export type Bread = {
   name: string;
   style: string;
   description: string;
+  hasCrustImage?: boolean;
+  hasCrumbImage?: boolean;
   createdAt: string;
   updatedAt: string;
 };
