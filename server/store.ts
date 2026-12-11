@@ -33,7 +33,7 @@ type BakeRow = {
   bread_id: string;
   formula_id: string;
   formula_snapshot: Formula;
-  bake_date: string;
+  bake_date: Date | string;
   grade: Bake["grade"];
   what_happened: string;
   what_next: string;
@@ -47,6 +47,19 @@ type BakeRow = {
 function iso(value: Date | string): string {
   if (value instanceof Date) return value.toISOString();
   return new Date(value).toISOString();
+}
+
+/** Postgres DATE / driver Date → YYYY-MM-DD (never locale strings like "Sun Mar 08"). */
+function dateOnly(value: Date | string): string {
+  if (typeof value === "string") {
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(value.trim());
+    if (match) return match[1];
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`invalid_bake_date:${String(value)}`);
+  }
+  return date.toISOString().slice(0, 10);
 }
 
 function mapBread(row: BreadRow): Bread {
@@ -85,7 +98,7 @@ function mapBake(row: BakeRow): Bake {
     breadId: row.bread_id,
     formulaId: row.formula_id,
     formulaSnapshot: row.formula_snapshot,
-    date: String(row.bake_date).slice(0, 10),
+    date: dateOnly(row.bake_date),
     grade: row.grade,
     whatHappened: row.what_happened,
     whatNext: row.what_next,
